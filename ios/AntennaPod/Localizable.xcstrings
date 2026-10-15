@@ -53055,6 +53055,16 @@
           }
         }
       }
+    },
+    "Edit tags": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tags bearbeiten"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
