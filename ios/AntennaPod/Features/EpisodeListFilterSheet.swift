@@ -76,14 +76,18 @@ struct EpisodeListFilterToolbarModifier: ViewModifier {
     let title: String
     @Binding var options: EpisodeListOptions
     var allowsFilter: Bool
-    @State private var showSheet = false
+    /// When set, the caller hosts the entry (e.g. inside its ⋯ menu) and no toolbar button is added.
+    var externalPresented: Binding<Bool>? = nil
+    @State private var ownShowSheet = false
+    private var showSheet: Binding<Bool> { externalPresented ?? $ownShowSheet }
 
     func body(content: Content) -> some View {
         content
             .toolbar {
+                if externalPresented == nil {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        showSheet = true
+                        showSheet.wrappedValue = true
                     } label: {
                         Label(allowsFilter ? "Filter and sort" : "Sort",
                               systemImage: options.isDefault ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
@@ -91,15 +95,16 @@ struct EpisodeListFilterToolbarModifier: ViewModifier {
                     .accessibilityIdentifier("episodeListFilterButton")
                     .accessibilityValue(options.isDefault ? String(localized: "Off") : String(localized: "On"))
                 }
+                }
             }
-            .sheet(isPresented: $showSheet) {
+            .sheet(isPresented: showSheet) {
                 EpisodeListFilterSheet(title: title, options: $options, allowsFilter: allowsFilter)
             }
             #if DEBUG
             .task {
                 guard UserDefaults.standard.bool(forKey: "APDebugOpenFilterSheet") else { return }
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
-                showSheet = true
+                showSheet.wrappedValue = true
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
                 PlayerDebugLaunch.scrollPresentedList()
             }
@@ -108,8 +113,8 @@ struct EpisodeListFilterToolbarModifier: ViewModifier {
 }
 
 extension View {
-    func episodeListFilterToolbar(_ title: String, options: Binding<EpisodeListOptions>, allowsFilter: Bool = true) -> some View {
-        modifier(EpisodeListFilterToolbarModifier(title: title, options: options, allowsFilter: allowsFilter))
+    func episodeListFilterToolbar(_ title: String, options: Binding<EpisodeListOptions>, allowsFilter: Bool = true, externalPresented: Binding<Bool>? = nil) -> some View {
+        modifier(EpisodeListFilterToolbarModifier(title: title, options: options, allowsFilter: allowsFilter, externalPresented: externalPresented))
     }
 
     /// Android Queue "Keep sorted" menu (sort order + checkbox).

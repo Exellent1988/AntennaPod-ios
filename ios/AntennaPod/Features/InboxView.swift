@@ -4,6 +4,7 @@ import UIKit
 
 struct InboxView: View {
     /// Episode ids picked in Select mode (`EpisodeMultiSelectModifier`).
+    @State private var showListOptionsSheet = false
     @State private var showSwipeActionsSheet = false
     @State private var multiSelection = Set<String>()
     @EnvironmentObject private var store: PodcastStore
@@ -576,6 +577,13 @@ struct InboxView: View {
         }
         ToolbarItem(placement: .primaryAction) {
             Menu {
+                // Playback's list sort lives in our ⋯ (Android inbox.xml: sort is an overflow item).
+                Button {
+                    showListOptionsSheet = true
+                } label: {
+                    Label("Sort", systemImage: settings.inboxListOptions.isDefault ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                }
+                .accessibilityIdentifier("episodeListFilterButton")
                 // Android menu refresh_item: refresh every subscribed feed from the toolbar.
                 Button {
                     Task { await store.refreshAllFeeds() }
@@ -837,7 +845,7 @@ struct InboxView: View {
                 inboxList
                 .navigationTitle("Inbox")
                 .toolbar { inboxToolbar }
-                .episodeListFilterToolbar(String(localized: "Inbox"), options: $settings.inboxListOptions, allowsFilter: false)
+                .episodeListFilterToolbar(String(localized: "Inbox"), options: $settings.inboxListOptions, allowsFilter: false, externalPresented: $showListOptionsSheet)
             ))
         }
     }
