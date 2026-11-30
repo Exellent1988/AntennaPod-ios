@@ -282,16 +282,41 @@ enum DataBackupService {
         // library in memory while the next launch loaded the half-restored files.
         let restoredMediaCount = try restoreMediaFiles(from: entries)
 
-        var wrotePersistence = false
+        let files = persistenceFileNames.compactMap { name in data(for: name).map { (name, $0) } }
+        try replacePersistenceFiles(files)
+        // Clear in-flight download map — not meaningful across restore.
+        PodcastPersistence.savePendingDownloads([])
+
+        if let settingsSnapshot {
+            settings.applyBackupSnapshot(settingsSnapshot)
+        }
+
+        if let gpodderSnapshot {
+            gpodder.applyBackupSnapshot(gpodderSnapshot)
+        }
+
+        guard !files.isEmpty
+            || data(for: appSettingsFileName) != nil
+            || data(for: gpodderPrefsFileName) != nil
+            || restoredMediaCount > 0
+        else {
+            throw DataBackupError.noPersistenceFiles
+        }
+
+        store.reloadFromPersistence()
+        downloads.reloadAfterBackupImport()
+        // Settings / gpodder already applied via snapshots (live @Published).
+    }
+
+    static func replacePersistenceFiles(_ files: [(String, Data)]) throws {
         // Original bytes of each file replaced so far (nil = file did not exist), for rollback.
         var replacedOriginals: [(name: String, data: Data?)] = []
         do {
-            for name in persistenceFileNames {
-                guard let payload = data(for: name) else { continue }
-                let original = try? Data(contentsOf: PodcastPersistence.fileURL(name))
+            for (name, payload) in files {
+                let url = PodcastPersistence.fileURL(name)
+                let original = FileManager.default.fileExists(atPath: url.path) ? try Data(contentsOf: url) : nil
                 try PodcastPersistence.writeFile(name: name, data: payload)
                 replacedOriginals.append((name, original))
-                wrotePersistence = true
             }
         } catch {
             // A failed write (disk full) must not leave a mix of backup and current files that
@@ -305,28 +330,6 @@ enum DataBackupService {
             }
             throw error
         }
-        // Clear in-flight download map — not meaningful across restore.
-        PodcastPersistence.savePendingDownloads([])
-
-        if let settingsSnapshot {
-            settings.applyBackupSnapshot(settingsSnapshot)
-        }
-
-        if let gpodderSnapshot {
-            gpodder.applyBackupSnapshot(gpodderSnapshot)
-        }
-
-        guard wrotePersistence
-            || data(for: appSettingsFileName) != nil
-            || data(for: gpodderPrefsFileName) != nil
-            || restoredMediaCount > 0
-        else {
-            throw DataBackupError.noPersistenceFiles
-        }
-
-        store.reloadFromPersistence()
-        downloads.reloadAfterBackupImport()
-        // Settings / gpodder already applied via snapshots (live @Published).
     }
 
     /// Write media payloads from the ZIP into Documents/downloads.

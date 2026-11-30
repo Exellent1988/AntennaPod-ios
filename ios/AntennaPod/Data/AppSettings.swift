@@ -1371,6 +1371,7 @@ final class AppSettings: ObservableObject {
 
     private enum Keys {
         static let theme = "settings.theme"
+        static let usePhoneSidebar = "settings.usePhoneSidebar"
         static let accentColor = "settings.accentColor"
         static let defaultPlaybackSpeed = "settings.defaultPlaybackSpeed"
         static let storageLimitKind = "settings.storageLimit.kind"
@@ -1505,6 +1506,10 @@ final class AppSettings: ObservableObject {
         didSet {
             UserDefaults.standard.set(theme.rawValue, forKey: Keys.theme)
         }
+    }
+
+    @Published var usePhoneSidebar: Bool {
+        didSet { UserDefaults.standard.set(usePhoneSidebar, forKey: Keys.usePhoneSidebar) }
     }
 
     /// Optional accent tint (system named colors). Default `.system` = no override.
@@ -2661,6 +2666,7 @@ final class AppSettings: ObservableObject {
         Self.migrateEpisodeCleanupDefaults(hasExistingData: hasExistingData)
         let themeRaw = UserDefaults.standard.string(forKey: Keys.theme) ?? AppTheme.system.rawValue
         theme = AppTheme(rawValue: themeRaw) ?? .system
+        usePhoneSidebar = UserDefaults.standard.bool(forKey: Keys.usePhoneSidebar)
         let accentRaw = UserDefaults.standard.string(forKey: Keys.accentColor) ?? AppAccentColor.system.rawValue
         accentColor = AppAccentColor(rawValue: accentRaw) ?? .system
         if UserDefaults.standard.object(forKey: Keys.defaultPlaybackSpeed) != nil {
@@ -3397,6 +3403,7 @@ final class AppSettings: ObservableObject {
         return AppSettingsBackupSnapshot(
             theme: theme.rawValue,
             accentColor: accentColor.rawValue,
+            usePhoneSidebar: usePhoneSidebar,
             defaultPlaybackSpeed: defaultPlaybackSpeed,
             playbackSpeedPresets: speedPresets,
             storageLimitKind: storageKind,
@@ -3521,6 +3528,7 @@ final class AppSettings: ObservableObject {
     /// Apply prefs from an iOS JSON backup (writes through didSet → UserDefaults).
     func applyBackupSnapshot(_ snap: AppSettingsBackupSnapshot) {
         theme = AppTheme(rawValue: snap.theme) ?? .system
+        if let sidebar = snap.usePhoneSidebar { usePhoneSidebar = sidebar }
         if let accentRaw = snap.accentColor {
             accentColor = AppAccentColor(rawValue: accentRaw) ?? .system
         }
@@ -3803,6 +3811,7 @@ struct AppSettingsBackupSnapshot: Codable, Equatable {
     var theme: String
     /// Absent in older backups → System (no tint override).
     var accentColor: String? = nil
+    var usePhoneSidebar: Bool? = nil
     var defaultPlaybackSpeed: Float
     /// Android prefPlaybackSpeedArray. Absent in older backups → presets unchanged.
     var playbackSpeedPresets: [Float]? = nil

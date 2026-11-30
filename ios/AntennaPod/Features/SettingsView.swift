@@ -581,7 +581,7 @@ struct SettingsView: View {
         if matchesSearch("Homescreen widget", "Homescreen widget (beta lite): Continue listening shows episode title + podcast + remaining time (wall-clock max(0, duration − position) when duration known; ~ when unknown) from an App Group snapshot. Tap opens antennapod://play. Snapshot may be stale; no live scrubber. Add the widget from the iOS home screen after building with the AntennaPodWidget extension (App Group group.de.danoeh.antennapod.ios).") {
             homescreenWidgetSection
         }
-        if matchesSearch("Apple Watch", "Apple Watch (beta lite): Continue listening shows episode title + podcast + remaining time from the same snapshot as the homescreen widget (phone pushes via Watch Connectivity; App Group id group.de.danoeh.antennapod.ios). Play / Open on iPhone remotes antennapod://play on the companion. No independent Watch playback, downloads, or queue — when audio is already playing, use system Now Playing on the Watch. Requires AntennaPodWatch target, Dev Team, and App Group on Mac.") {
+        if matchesSearch("Apple Watch", "On Apple Watch, use Browse iPhone to open the queue, downloads, episodes or subscriptions on your paired iPhone. Tap an episode to play it on the phone. Continue listening shows the last shared playback position.") {
             appleWatchSection
         }
         if matchesSearch("CarPlay", "CarPlay (beta): four tabs in Android Auto order — Queue (with Currently playing on top), Downloads, Episodes (All Episodes filter and sort), and Subscriptions (tap a podcast for its episodes). Lists update while open and show artwork, playback progress, and the playing episode. Tapping an episode plays it (offline file when downloaded) and opens CarPlay Now Playing — play/pause/skip/seek use the Settings intervals; next/previous → skip. Needs Apple's CarPlay audio entitlement in the signed build. No search or voice browsing. Apple Watch companion is a separate beta-lite target (Continue listening + Play on iPhone).") {
@@ -598,6 +598,7 @@ struct SettingsView: View {
         }
         if matchesSearch(
             "Backup",
+            "Import Android backup",
             "Export data backup",
             "Import data backup",
             "Include downloaded episode files"
@@ -809,7 +810,7 @@ struct SettingsView: View {
             || matchesSearch("Apple Watch")
             || matchesSearch("CarPlay")
             || matchesSearch("About")
-            || matchesSearch("Backup", "Export data backup", "Import data backup")
+            || matchesSearch("Backup", "Export data backup", "Import data backup", "Import Android backup")
             || matchesSearch("Import / Export", "Export OPML", "Save OPML to Files…", "Import OPML", "Export subscriptions as HTML", "Import from Files", "Choose OPML file…", "HTML lists title, feed URL, and episode count", "author, language, categories, and funding", "Local folder podcasts are omitted from OPML and HTML")
     }
 
@@ -818,6 +819,7 @@ struct SettingsView: View {
             "Appearance",
             "Theme",
             "Accent",
+            "Use navigation sidebar on iPhone",
             "System follows the iOS appearance. Light and Dark force light or dark mode.",
             "Optional tint for buttons and highlights. System named SwiftUI colors only — no custom assets or Android themes. Default follows the app accent."
         )
@@ -1099,6 +1101,9 @@ struct SettingsView: View {
     @ViewBuilder
     private var appearanceSection: some View {
         Section("Appearance") {
+            if UIDevice.current.userInterfaceIdiom == .phone, matchesSearch("Appearance", "Use navigation sidebar on iPhone") {
+                Toggle("Use navigation sidebar on iPhone", isOn: $settings.usePhoneSidebar)
+            }
             if matchesSearch(
                 "Appearance",
                 "Theme",
@@ -3141,12 +3146,11 @@ struct SettingsView: View {
     @ViewBuilder
     private var appleWatchSection: some View {
         Section {
-            Text("Apple Watch (beta lite): Continue listening shows episode title + podcast + remaining time from the same snapshot as the homescreen widget (phone pushes via Watch Connectivity; App Group id group.de.danoeh.antennapod.ios). Play / Open on iPhone remotes antennapod://play on the companion. No independent Watch playback, downloads, or queue — when audio is already playing, use system Now Playing on the Watch. Requires AntennaPodWatch target, Dev Team, and App Group on Mac.")
+            Text("On Apple Watch, use Browse iPhone to open the queue, downloads, episodes or subscriptions on your paired iPhone. Tap an episode to play it on the phone. Continue listening shows the last shared playback position.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(String(localized: "Apple Watch"))
-                .accessibilityValue(appleWatchAccessibilityValue)
-                .accessibilityHint(appleWatchAccessibilityHint)
+                .accessibilityValue(String(localized: "On Apple Watch, use Browse iPhone to open the queue, downloads, episodes or subscriptions on your paired iPhone. Tap an episode to play it on the phone. Continue listening shows the last shared playback position."))
         } header: {
             Text("Apple Watch")
         }
@@ -3164,15 +3168,6 @@ struct SettingsView: View {
         } header: {
             Text("CarPlay")
         }
-    }
-
-    /// VoiceOver for Settings → Apple Watch. Caption-only honesty note: same snapshot, no independent playback.
-    private var appleWatchAccessibilityValue: String {
-        String(localized: "Honest partial. Continue listening shows episode title, podcast, and remaining time from the same App Group snapshot as the homescreen widget; the phone pushes it via Watch Connectivity. Play or Open on iPhone remotes antennapod://play on the companion. No independent Watch playback, downloads, or queue — when audio is already playing, use system Now Playing on the Watch. Requires the AntennaPodWatch target, Dev Team, and App Group on Mac. Not CarPlay and not live phone scrubbing.")
-    }
-
-    private var appleWatchAccessibilityHint: String {
-        String(localized: "Read-only note. This screen does not install the Watch app, start playback on the Watch, or refresh the snapshot. Play on iPhone opens the companion for the loaded episode or a cold-launch restored one. Not independent Watch downloads or queue, and not CarPlay templates.")
     }
 
     /// VoiceOver for Settings → Homescreen widget. Caption-only honesty note: App Group snapshot, not live.

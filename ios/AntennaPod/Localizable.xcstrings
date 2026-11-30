@@ -1,6 +1,198 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "On Apple Watch, use Browse iPhone to open the queue, downloads, episodes or subscriptions on your paired iPhone. Tap an episode to play it on the phone. Continue listening shows the last shared playback position.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne auf der Apple Watch „iPhone durchsuchen“, um die Warteschlange, Downloads, Episoden oder Abos des gekoppelten iPhones zu sehen. Tippe auf eine Episode, um sie auf dem iPhone abzuspielen. „Weiterhören“ zeigt den zuletzt übermittelten Hörfortschritt."
+          }
+        }
+      }
+    },
+    "Use navigation sidebar on iPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigationsseitenleiste auf dem iPhone verwenden"
+          }
+        }
+      }
+    },
+    "Import Android backup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import Android backup"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-Sicherung importieren"
+          }
+        }
+      }
+    },
+    "Choose Android database…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Android database…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-Datenbank auswählen …"
+          }
+        }
+      }
+    },
+    "Choose the .db file exported by AntennaPod on Android. Subscriptions, episodes, playback positions, played status, favorites, queue and tags can be imported. Downloaded files stay on the Android device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the .db file exported by AntennaPod on Android. Subscriptions, episodes, playback positions, played status, favorites, queue and tags can be imported. Downloaded files stay on the Android device."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle die auf Android mit AntennaPod exportierte .db-Datei. Abos, Episoden, Hörfortschritt, Gespielt-Status, Favoriten, Warteschlange und Tags können übernommen werden. Heruntergeladene Dateien bleiben auf dem Android-Gerät."
+          }
+        }
+      }
+    },
+    "Skipped local or unsupported feeds": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped local or unsupported feeds"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersprungene lokale oder nicht unterstützte Feeds"
+          }
+        }
+      }
+    },
+    "Add to my library": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to my library"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu meiner Bibliothek hinzufügen"
+          }
+        }
+      }
+    },
+    "Existing playback progress is kept. New queue entries are appended in Android order, subject to your queue sorting setting.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existing playback progress is kept. New queue entries are appended in Android order, subject to your queue sorting setting."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein vorhandener Hörfortschritt bleibt erhalten. Neue Einträge werden in Android-Reihenfolge angehängt. Eine aktive automatische Sortierung der Warteschlange wird angewendet."
+          }
+        }
+      }
+    },
+    "This backup contains no subscribed HTTP or HTTPS feeds.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup contains no subscribed HTTP or HTTPS feeds."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Sicherung enthält keine abonnierten HTTP- oder HTTPS-Feeds."
+          }
+        }
+      }
+    },
+    "Could not read the Android AntennaPod database. Choose an exported .db file.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read the Android AntennaPod database. Choose an exported .db file."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die AntennaPod-Datenbank konnte nicht gelesen werden. Wähle eine auf Android exportierte .db-Datei."
+          }
+        }
+      }
+    },
+    "Added %lld subscriptions and %lld episodes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added %lld subscriptions and %lld episodes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Abos und %lld Episoden hinzugefügt."
+          }
+        }
+      }
+    },
+    "Skipped activity for %lld episode IDs shared by multiple podcasts.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped activity for %lld episode IDs shared by multiple podcasts."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hördaten, Favoriten und Warteschlangeneinträge wurden bei %lld nicht eindeutigen Episoden-IDs übersprungen."
+          }
+        }
+      }
+    },
     "%@ (unlimited)": {
       "extractionState": "manual",
       "localizations": {

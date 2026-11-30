@@ -55,6 +55,13 @@ struct DataBackupSection: View {
             .accessibilityLabel(String(localized: "Import data backup"))
             .accessibilityHint(String(localized: "Opens a file picker. The selected backup replaces local catalog data only after confirmation; Keychain secrets stay unchanged."))
 
+            NavigationLink {
+                AndroidLibraryImportView()
+            } label: {
+                Label("Import Android backup", systemImage: "square.and.arrow.down")
+            }
+            .disabled(isBusy)
+
             if isBusy {
                 ProgressView("Working…")
                     .accessibilityLabel(String(localized: "Working…"))

@@ -5,7 +5,7 @@ import SwiftUI
 /// Android: NavDrawerFragment (app/src/main/java/de/danoeh/antennapod/ui/screen/drawer/NavDrawerFragment.java,
 /// nav_drawer entries Home, Queue, Inbox, Episodes, Subscriptions, Downloads, History, Favorites,
 /// Add podcast, Settings), shown permanently on tablets (main.xml sw600dp / drawer locked open).
-/// iPhone keeps the 5-tab RootTabView without a More screen.
+/// iPhone uses this navigation when the sidebar is enabled in Appearance.
 enum SidebarDestination: String, Hashable, CaseIterable, Identifiable {
     case home, queue, inbox, episodes, subscriptions, downloads, history, favorites
     var id: String { rawValue }
@@ -63,15 +63,19 @@ struct RootSidebarView: View {
     @EnvironmentObject private var store: PodcastStore
     @EnvironmentObject private var downloads: DownloadService
     @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var parental: ParentalControls
     @Binding var selectedTab: RootTab
     @Binding var showSettings: Bool
+    let rootResets: [RootTab: Int]
+    @State private var compactColumn: NavigationSplitViewColumn = .detail
+    @State private var showAddPIN = false
     @State private var selection: SidebarDestination? = .home
     @State private var showAddFeed = false
     /// Podcast picked from the sidebar's subscription list (Android drawer feed rows); nil = show `selection`.
     @State private var selectedFeedId: UUID?
 
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(preferredCompactColumn: $compactColumn) {
             List(selection: $selection) {
                 Section {
                     ForEach(SidebarDestination.allCases) { dest in
@@ -96,7 +100,9 @@ struct RootSidebarView: View {
                     }
                 }
                 Section {
-                    Button { showAddFeed = true } label: {
+                    Button {
+                        if parental.needsPINForAddDiscover { showAddPIN = true } else { showAddFeed = true }
+                    } label: {
                         Label("Add podcast", systemImage: "plus")
                     }
                     Button { showSettings = true } label: {
@@ -111,17 +117,43 @@ struct RootSidebarView: View {
                     .id(feedId)
             } else {
                 detail(for: selection ?? .home)
-                    .id(selection)
+                    .id("\(selection?.rawValue ?? "home")-\(rootResets[selectedTab, default: 0])")
             }
         }
         .onAppear { selection = SidebarDestination(tab: selectedTab) ?? .home }
         // Deep links set selectedTab; mirror them into the sidebar.
         .onChange(of: selectedTab) { _, tab in
-            if let dest = SidebarDestination(tab: tab) { selection = dest }
+            if let dest = SidebarDestination(tab: tab) {
+                selection = dest
+                selectedFeedId = nil
+                compactColumn = .detail
+            }
+        }
+        .onChange(of: rootResets) { _, _ in
+            selection = SidebarDestination(tab: selectedTab) ?? .home
+            selectedFeedId = nil
+            compactColumn = .detail
         }
         .onChange(of: selection) { _, dest in
-            if dest != nil { selectedFeedId = nil }
+            if dest != nil {
+                selectedFeedId = nil
+                compactColumn = .detail
+            }
             if let tab = dest?.tab, tab != selectedTab { selectedTab = tab }
+        }
+        .sheet(isPresented: $showAddPIN, onDismiss: {
+            if !parental.needsPINForAddDiscover { showAddFeed = true }
+        }) {
+            ParentalPINPromptSheet(
+                title: String(localized: "Parental controls"),
+                message: String(localized: "Enter your PIN to add or discover podcasts."),
+                onCancel: { showAddPIN = false },
+                onSuccess: { pin in
+                    guard parental.unlockSession(with: pin) else { return false }
+                    showAddPIN = false
+                    return true
+                }
+            )
         }
         .sheet(isPresented: $showAddFeed) { AddFeedView() }
     }
@@ -153,6 +185,7 @@ struct RootSidebarView: View {
         Button {
             selection = nil
             selectedFeedId = feed.id
+            compactColumn = .detail
         } label: {
             Label(store.displayTitle(for: feed), systemImage: "dot.radiowaves.left.and.right")
                 .badge(settings.subscriptionsCounterMode.counter(for: feed, store: store, downloads: downloads))

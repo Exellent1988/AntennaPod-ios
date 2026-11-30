@@ -124,8 +124,9 @@ struct RootTabView: View {
     // Split into stages: one modifier chain this long exceeds the CI type-checker time limit.
     @ViewBuilder
     private var rootTabs: some View {
-        if horizontalSizeClass == .regular && UIDevice.current.userInterfaceIdiom == .pad {
-            RootSidebarView(selectedTab: $selectedTab, showSettings: $showSettings)
+        let idiom = UIDevice.current.userInterfaceIdiom
+        if (horizontalSizeClass == .regular && idiom == .pad) || (idiom == .phone && settings.usePhoneSidebar) {
+            RootSidebarView(selectedTab: $selectedTab, showSettings: $showSettings, rootResets: tabRootResets)
                 .safeAreaInset(edge: .bottom) {
                     MiniPlayerView()
                 }

@@ -1063,4 +1063,20 @@
     <string name="wearos_play_on_phone" tools:ignore="UnusedResources">Play on phone</string>
     <string name="wearos_browse_phone" tools:ignore="UnusedResources">Browse phone</string>
     <string name="wearos_open_on_phone" tools:ignore="UnusedResources">Open on phone</string>
+    <string name="ios_import_android_backup" tools:ignore="UnusedResources">Import Android backup</string>
+    <string name="ios_choose_android_database" tools:ignore="UnusedResources">Choose Android database…</string>
+    <string name="ios_android_import_summary" tools:ignore="UnusedResources">Choose the .db file exported by AntennaPod on Android. Subscriptions, episodes, playback positions, played status, favorites, queue and tags can be imported. Downloaded files stay on the Android device.</string>
+    <string name="ios_skipped_unsupported_feeds" tools:ignore="UnusedResources">Skipped local or unsupported feeds</string>
+    <string name="ios_add_to_library" tools:ignore="UnusedResources">Add to my library</string>
+    <string name="ios_import_queue_order" tools:ignore="UnusedResources">Existing playback progress is kept. New queue entries are appended in Android order, subject to your queue sorting setting.</string>
+    <string name="ios_import_no_subscriptions" tools:ignore="UnusedResources">This backup contains no subscribed HTTP or HTTPS feeds.</string>
+    <string name="ios_android_import_unreadable" tools:ignore="UnusedResources">Could not read the Android AntennaPod database. Choose an exported .db file.</string>
+    <string name="ios_android_import_finished" tools:ignore="UnusedResources">Added %1$d subscriptions and %2$d episodes.</string>
+    <string name="ios_android_import_ambiguous" tools:ignore="UnusedResources">Skipped activity for %1$d episode IDs shared by multiple podcasts.</string>
+    <string name="ios_use_phone_sidebar" tools:ignore="UnusedResources">Use navigation sidebar on iPhone</string>
+    <string name="ios_browse_iphone" tools:ignore="UnusedResources">Browse iPhone</string>
+    <string name="ios_watch_browse_help" tools:ignore="UnusedResources">On Apple Watch, use Browse iPhone to open the queue, downloads, episodes or subscriptions on your paired iPhone. Tap an episode to play it on the phone. Continue listening shows the last shared playback position.</string>
+    <string name="ios_watch_show_more" tools:ignore="UnusedResources">More episodes or podcasts</string>
+    <string name="ios_watch_start_failed" tools:ignore="UnusedResources">Could not start this episode on iPhone.</string>
+    <string name="ios_watch_unreachable" tools:ignore="UnusedResources">Open AntennaPod on the paired iPhone and try again.</string>
 </resources>

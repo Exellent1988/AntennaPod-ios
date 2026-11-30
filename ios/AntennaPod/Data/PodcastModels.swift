@@ -2826,14 +2826,14 @@ struct EpisodePlaybackState: Hashable, Codable {
         playStartedSeconds = try c.decodeIfPresent(Double.self, forKey: .playStartedSeconds)
         playActionPositionSeconds = try c.decodeIfPresent(Double.self, forKey: .playActionPositionSeconds)
         // Migrate older `playback.json` without `lastPlayedAtEpochMs`.
-        if lastPlayedAtEpochMs == nil, isPlayed || positionSeconds > 0 {
+        if lastPlayedAtEpochMs == nil, updatedAtEpochMs > 0, isPlayed || positionSeconds > 0 {
             lastPlayedAtEpochMs = updatedAtEpochMs
         }
     }
 
     /// Whether this state should appear in History (played or in-progress).
     var belongsInHistory: Bool {
-        isPlayed || positionSeconds > 1
+        (lastPlayedAtEpochMs ?? updatedAtEpochMs) > 0 && (isPlayed || positionSeconds > 1)
     }
 
     private enum CodingKeys: String, CodingKey {

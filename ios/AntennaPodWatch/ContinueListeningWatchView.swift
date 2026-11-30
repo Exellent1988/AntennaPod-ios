@@ -74,11 +74,12 @@ struct ContinueListeningWatchView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                Text("No independent Watch playback, downloads, or queue. Transport when already playing: system Now Playing on Watch.")
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
+                NavigationLink {
+                    WatchLibraryMenu()
+                } label: {
+                    Label("Browse iPhone", systemImage: "list.bullet")
+                }
+
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 4)

@@ -2,6 +2,16 @@
 
 Fork-only SwiftUI shell. Playback via AVFoundation; networking/downloads via URLSession; persistence in-memory for now (SQLite later). Shared KMP parser is validated in `shared/kmp`; the iOS app currently uses a Foundation `XMLParser` fallback with the same golden fixtures in mind. Wiring the XCFramework into the app is the next integration step.
 
+## Moving from Android
+
+In Android, export a database backup from AntennaPod’s import/export settings. On iPhone, open Settings → Backup → Import Android backup, choose the exported `.db` and review the counts before tapping **Add to my library**. The import merges HTTP(S) subscriptions and episodes with the local library. It preserves existing iOS progress and appends missing queue items in Android order. Favorites, tags, embedded chapter markers and remote transcript references travel with the catalog. Download media again on iPhone and enter any private-feed credentials there. Local Android folders, global preferences and Android-only settings are outside this import.
+
+Under Settings → User interface → Appearance, **Use navigation sidebar on iPhone** opens the same destinations and tagged subscription folders as the iPad sidebar. The standard iPhone layout uses five tabs.
+
+On Apple Watch, **Browse iPhone** lists the queue, downloads, episodes and subscriptions of the reachable phone. Select a podcast for its episodes or tap an episode to play it on iPhone.
+
+The iOS and watchOS launcher icon uses the [AntennaPod branding artwork](https://github.com/AntennaPod/Branding/tree/master/Launcher%20Icon).
+
 ## Status (Phase 1 skeleton)
 
 - Subscribe by feed URL
@@ -222,7 +232,7 @@ Default order: Discover → Continue → History (hidden) → Archived (hidden) 
 
 ## Localization (German, beta / partial)
 
-Development language remains **English** (`developmentRegion: en`). `ios/project.yml` `knownRegions` includes `en`, `de`, and `Base`. User-visible copy lives in **`ios/AntennaPod/Localizable.xcstrings`** (main app String Catalog; en source + de), plus per-target catalogs **`ios/AntennaPodWidget/Localizable.xcstrings`** and **`ios/AntennaPodWatch/Localizable.xcstrings`** (duplicated minimal keys; not shared with the main catalog).
+Development language remains **English** (`developmentLanguage: en`). The generated Xcode project includes `en`, `de`, and `Base`. User-visible copy lives in **`ios/AntennaPod/Localizable.xcstrings`** (main app String Catalog; en source + de), plus per-target catalogs **`ios/AntennaPodWidget/Localizable.xcstrings`** and **`ios/AntennaPodWatch/Localizable.xcstrings`** (duplicated minimal keys; not shared with the main catalog).
 
 SwiftUI `Text` / `Label` / `Button` / `navigationTitle` / `Section` / `Toggle` string literals resolve via `LocalizedStringKey`. Plain `String` surfaces that need a lookup use `String(localized:)` (e.g. Settings/Backup/Parental help captions, `HomeSectionId.label`, Add-mode / discovery ternaries, notification titles, charts help format string, Parental PIN Save/Unlock defaults).
 

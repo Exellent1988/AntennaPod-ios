@@ -3,7 +3,7 @@ name: iOS
 on:
   pull_request:
   push:
-    branches: [ master, develop ]
+    branches: [ master, develop, ios/release-integration ]
     paths:
       - "ios/**"
       - "shared/kmp/**"
@@ -38,6 +38,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Test Android database migration
+        run: swift test --package-path ios/AndroidBackup
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate Xcode project

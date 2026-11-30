@@ -9,6 +9,7 @@ final class ViewPrefsBackupTests: XCTestCase {
         let settings = AppSettings()
         let original = settings.backupSnapshot()
         defer { settings.applyBackupSnapshot(original); SettingsLeakObserver.restoreToTestStart() }
+        settings.usePhoneSidebar = true
         settings.subscriptionsDisplayMode = .grid
         settings.subscriptionsGridColumns = 4
         settings.subscriptionsCounterMode = .downloaded
@@ -19,6 +20,7 @@ final class ViewPrefsBackupTests: XCTestCase {
         let data = try JSONEncoder().encode(settings.backupSnapshot())
         let snap = try JSONDecoder().decode(AppSettingsBackupSnapshot.self, from: data)
 
+        settings.usePhoneSidebar = false
         settings.subscriptionsDisplayMode = .list
         settings.subscriptionsGridColumns = 2
         settings.subscriptionsCounterMode = .none
@@ -34,6 +36,7 @@ final class ViewPrefsBackupTests: XCTestCase {
 
         // A fresh instance reads the same values back from UserDefaults.
         let reloaded = AppSettings()
+        XCTAssertTrue(reloaded.usePhoneSidebar)
         XCTAssertEqual(reloaded.subscriptionsGridColumns, 4)
         XCTAssertEqual(reloaded.swipeAction(.inbox, .leading), .toggleFavorite)
     }

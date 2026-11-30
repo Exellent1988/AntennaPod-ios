@@ -97,3 +97,78 @@ extension WatchCompanionBridge: WCSessionDelegate {
         }
     }
 }
+
+extension WatchCompanionBridge {
+    func session(_ session: WCSession, didReceiveMessageData data: Data, replyHandler: @escaping (Data) -> Void) {
+        Task { @MainActor in
+            let request = try? JSONDecoder().decode(WatchLibraryRequest.self, from: data)
+            let reply = request.map(libraryReply) ?? .unavailable
+            replyHandler((try? JSONEncoder().encode(reply)) ?? Data())
+        }
+    }
+
+    @MainActor
+    private func libraryReply(_ request: WatchLibraryRequest) -> WatchLibraryReply {
+        guard let store = AppServices.store, let playback = AppServices.playback,
+              let downloads = AppServices.downloads else { return .unavailable }
+        switch request {
+        case .list(let section, let feed, let offset):
+            let builder = CarPlayListBuilder(store: store, downloads: downloads, settings: AppServices.settings,
+                                             currentEpisode: nil, limit: 100)
+            let rows: [WatchLibraryRow]
+            switch section {
+            case .queue:
+                rows = store.queue.map {
+                    WatchLibraryRow(feed: nil, episode: $0.id, title: $0.title,
+                                    subtitle: store.displayTitle(containingEpisodeId: $0.id))
+                }
+            case .downloads:
+                rows = downloads.downloads.sorted { ($0.episode.pubDateEpochMs ?? 0) > ($1.episode.pubDateEpochMs ?? 0) }
+                    .prefix(100).map {
+                        WatchLibraryRow(feed: $0.feedId, episode: $0.id, title: $0.episode.title, subtitle: $0.feedTitle)
+                    }
+            case .subscriptions:
+                rows = SubscriptionsFeedOrder.sorted(store.feeds, by: AppServices.settings?.subscriptionsSort ?? .alphabetical, store: store)
+                    .map { WatchLibraryRow(feed: $0.id, episode: nil, title: store.displayTitle(for: $0), subtitle: $0.author) }
+            case .episodes:
+                let downloaded = Set(downloads.downloads.map(\.id))
+                var items: [(episode: PodcastEpisode, feed: UUID, title: String)] = []
+                for feed in store.feeds {
+                    let title = store.displayTitle(for: feed)
+                    for ep in feed.episodes where ep.downloadUrl != nil || downloaded.contains(ep.id) {
+                        items.append((ep, feed.id, title))
+                    }
+                }
+                items.sort {
+                    let lhs = $0.episode.pubDateEpochMs ?? 0
+                    let rhs = $1.episode.pubDateEpochMs ?? 0
+                    if lhs != rhs { return lhs > rhs }
+                    if $0.feed != $1.feed { return $0.feed.uuidString < $1.feed.uuidString }
+                    return $0.episode.id < $1.episode.id
+                }
+                rows = items.prefix(100).map {
+                    WatchLibraryRow(feed: $0.feed, episode: $0.episode.id, title: $0.episode.title, subtitle: $0.title)
+                }
+            case .feed:
+                guard let feed else { return .unavailable }
+                rows = builder.feedEpisodeRows(feed).compactMap { row in
+                    guard case .episode(let id) = row.target else { return nil }
+                    return WatchLibraryRow(feed: feed, episode: id, title: row.title, subtitle: row.detail)
+                }
+            }
+            return .page(from: rows, offset: offset)
+        case .play(let section, let feed, let id):
+            let episode: PodcastEpisode?
+            switch section {
+            case .queue: episode = store.queue.first { $0.id == id }
+            case .downloads: episode = downloads.downloadedItem(forEpisodeId: id)?.episode
+            case .feed, .episodes: episode = store.feeds.first { $0.id == feed }?.episodes.first { $0.id == id }
+            case .subscriptions: return .unavailable
+            }
+            guard let episode, playback.play(episode: episode, fileURL: downloads.localURL(for: episode)) else {
+                return .unavailable
+            }
+            return .started
+        }
+    }
+}
