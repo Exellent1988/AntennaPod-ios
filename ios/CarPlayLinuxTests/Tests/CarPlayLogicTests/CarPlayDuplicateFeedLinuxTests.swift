@@ -33,7 +33,7 @@ final class CarPlayDuplicateFeedLinuxTests: XCTestCase {
         CarPlayListBuilder(store: s, downloads: dl, settings: AppSettings(), currentEpisode: current, limit: 100)
     }
 
-    func testEveryURLSpellingTwinIsListedOnceInSubscriptions() {
+    func testEveryURLSpellingTwinIsListedOnceInSubscriptions() async {
         let (s, feeds) = makeStore()
         let rows = b(s).subscriptionRows()
         XCTAssertEqual(rows.count, Self.spellings.count)
@@ -41,7 +41,7 @@ final class CarPlayDuplicateFeedLinuxTests: XCTestCase {
         XCTAssertEqual(Set(rows.compactMap(\.imageUrl)).count, Self.spellings.count, "Each twin keeps its own artwork")
     }
 
-    func testSameGuidAcrossTwinsKeptPerFeedInEpisodesAndDownloads() {
+    func testSameGuidAcrossTwinsKeptPerFeedInEpisodesAndDownloads() async {
         let (s, feeds) = makeStore()
         let dl = DownloadService(); dl.downloads = [DownloadedEpisode(id: "same-guid", downloadedAtEpochMs: 1)]
         let builder = b(s, dl: dl)
@@ -54,7 +54,7 @@ final class CarPlayDuplicateFeedLinuxTests: XCTestCase {
         XCTAssertEqual(builder.downloadRows(all).count, Self.spellings.count)
     }
 
-    func testSameGuidWithinOneFeedShownOnceButEverywhereSafe() {
+    func testSameGuidWithinOneFeedShownOnceButEverywhereSafe() async {
         let s = PodcastStore()
         let f = PodcastFeed(title: "Repeat", feedUrl: "https://r.example.com/feed",
                             episodes: [PodcastEpisode(id: "g", title: "First"), PodcastEpisode(id: "g", title: "Second"),
@@ -70,7 +70,7 @@ final class CarPlayDuplicateFeedLinuxTests: XCTestCase {
         XCTAssertEqual(b(s).episodeToPlay(id: "g", feedId: f.id)?.title, "First")
     }
 
-    func testTapOnEachTwinPlaysThatTwinsCopy() {
+    func testTapOnEachTwinPlaysThatTwinsCopy() async {
         let (s, feeds) = makeStore()
         let builder = b(s)
         for f in feeds {
@@ -82,20 +82,20 @@ final class CarPlayDuplicateFeedLinuxTests: XCTestCase {
         }
     }
 
-    func testUpNextKeepsTwinCopiesInQueueOrder() {
+    func testUpNextKeepsTwinCopiesInQueueOrder() async {
         let (s, feeds) = makeStore()
         s.queue = feeds.map { $0.episodes[0] }
         let rows = b(s, current: PodcastEpisode(id: "other", title: "x")).upNextRows()
         XCTAssertEqual(rows.map(\.title), feeds.map { $0.episodes[0].title })
     }
 
-    func testSpellingsAreOneFeedForRealURLEquality() {
+    func testSpellingsAreOneFeedForRealURLEquality() async {
         let keys = Set(Self.spellings.map(FeedURLEquality.key))
         XCTAssertEqual(keys.count, 1, "Android urlEquals: scheme, slash, host case, :443, whitespace → same feed: \(keys)")
         XCTAssertNotEqual(FeedURLEquality.key("https://dup.example.com/feed"), FeedURLEquality.key("https://dup.example.com/other"))
     }
 
-    func testAfterStoreMergeCarPlayListsOneFeedWithAllEpisodes() {
+    func testAfterStoreMergeCarPlayListsOneFeedWithAllEpisodes() async {
         // Survivor shape after mergeDuplicateFeeds: one feed, unique episodes.
         let (s, feeds) = makeStore()
         var survivor = feeds[0]

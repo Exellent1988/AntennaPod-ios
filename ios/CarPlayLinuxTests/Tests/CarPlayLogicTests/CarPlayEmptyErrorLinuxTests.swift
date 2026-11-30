@@ -8,14 +8,14 @@ final class CarPlayEmptyErrorLinuxTests: XCTestCase {
         CarPlayListBuilder(store: s, downloads: dl, settings: AppSettings(), currentEpisode: current, limit: 100)
     }
 
-    func testHasMedia() {
+    func testHasMedia() async {
         XCTAssertTrue(CarPlayParity.hasMedia(downloadUrl: "https://e/x.mp3", isDownloaded: false))
         XCTAssertTrue(CarPlayParity.hasMedia(downloadUrl: nil, isDownloaded: true))
         XCTAssertFalse(CarPlayParity.hasMedia(downloadUrl: nil, isDownloaded: false))
         XCTAssertFalse(CarPlayParity.hasMedia(downloadUrl: "  ", isDownloaded: false))
     }
 
-    func testMedialessEpisodesAreSkippedInEveryList() {
+    func testMedialessEpisodesAreSkippedInEveryList() async {
         let s = PodcastStore()
         var noMedia = PodcastEpisode(id: "nm", title: "No media"); noMedia.downloadUrl = nil
         let ok = PodcastEpisode(id: "ok", title: "OK")
@@ -30,7 +30,7 @@ final class CarPlayEmptyErrorLinuxTests: XCTestCase {
         XCTAssertEqual(b.subscriptionRows().count, 1, "Feed still listed")
     }
 
-    func testDownloadedWithoutRemoteURLStillListed() {
+    func testDownloadedWithoutRemoteURLStillListed() async {
         let s = PodcastStore()
         var local = PodcastEpisode(id: "loc", title: "Local"); local.downloadUrl = nil
         s.feeds = [PodcastFeed(title: "F", feedUrl: "https://f/", episodes: [local])]
@@ -39,7 +39,7 @@ final class CarPlayEmptyErrorLinuxTests: XCTestCase {
         XCTAssertEqual(b.downloadRows(b.allEpisodeInfos()).map(\.title), ["Local"])
     }
 
-    func testEmptyLibraryBuildsEmptyListsWithoutCrash() {
+    func testEmptyLibraryBuildsEmptyListsWithoutCrash() async {
         let b = builder(PodcastStore())
         XCTAssertTrue(b.allEpisodeInfos().isEmpty)
         XCTAssertTrue(b.episodeRows([]).isEmpty)
@@ -51,7 +51,7 @@ final class CarPlayEmptyErrorLinuxTests: XCTestCase {
         XCTAssertNil(b.episodeToPlay(id: "x", feedId: nil))
     }
 
-    func testOfflineNothingDownloadedGivesEmptyDownloadsButStreamableEpisodes() {
+    func testOfflineNothingDownloadedGivesEmptyDownloadsButStreamableEpisodes() async {
         let s = PodcastStore()
         s.feeds = [PodcastFeed(title: "F", feedUrl: "https://f/", episodes: [PodcastEpisode(id: "a", title: "A")])]
         let b = builder(s, dl: DownloadService())
@@ -59,7 +59,7 @@ final class CarPlayEmptyErrorLinuxTests: XCTestCase {
         XCTAssertEqual(b.episodeRows(b.allEpisodeInfos()).count, 1, "Android lists them too; network is checked on play")
     }
 
-    func testCurrentlyPlayingOnlyWhenSomethingIsLoaded() {
+    func testCurrentlyPlayingOnlyWhenSomethingIsLoaded() async {
         let s = PodcastStore()
         XCTAssertEqual(builder(s).queueSections().count, 1)
         XCTAssertEqual(builder(s, current: PodcastEpisode(id: "c", title: "C")).queueSections().first?.0, "Currently playing")

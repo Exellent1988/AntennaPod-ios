@@ -43,13 +43,17 @@ jobs:
       - name: Generate Xcode project
         working-directory: ios
         run: xcodegen generate
-      - name: Build iOS app (Simulator)
+      - name: Check generated signing and bundle settings
+        run: git diff --exit-code -- ios
+      - name: Run iOS tests on an available iPhone
         working-directory: ios
         run: |
-          xcodebuild \
+          simulator=$(xcrun simctl list devices available -j | jq -er '
+            [.devices | to_entries[] | select(.key | contains(".iOS-")) |
+             .value[] | select(.name | startswith("iPhone"))][0].udid')
+          xcodebuild test \
             -project AntennaPod.xcodeproj \
             -scheme AntennaPod \
-            -destination 'generic/platform=iOS Simulator' \
-            -configuration Debug \
-            CODE_SIGNING_ALLOWED=NO \
-            build
+            -destination "id=$simulator" \
+            -parallel-testing-enabled NO \
+            CODE_SIGNING_ALLOWED=NO

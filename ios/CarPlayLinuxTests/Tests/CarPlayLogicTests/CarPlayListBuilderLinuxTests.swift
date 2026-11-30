@@ -35,7 +35,7 @@ final class CarPlayListBuilderLinuxTests: XCTestCase {
 
     // MARK: Episodes / Downloads: twins not dropped
 
-    func testEpisodesTabKeepsTwinsAcrossFeedsWithOwnAttribution() {
+    func testEpisodesTabKeepsTwinsAcrossFeedsWithOwnAttribution() async {
         let b = builder()
         let all = b.allEpisodeInfos()
         XCTAssertEqual(all.count, 4, "http×2 + https×1 (in-feed repeat once) + slash×1")
@@ -48,7 +48,7 @@ final class CarPlayListBuilderLinuxTests: XCTestCase {
         XCTAssertEqual(Set(rows.compactMap(\.feedId)).count, 3)
     }
 
-    func testDownloadsTabKeepsDownloadedTwins() {
+    func testDownloadsTabKeepsDownloadedTwins() async {
         downloads.downloads = [DownloadedEpisode(id: "g1", downloadedAtEpochMs: 10, byteSize: 5)]
         let b = builder(dl: true)
         let rows = b.downloadRows(b.allEpisodeInfos())
@@ -60,7 +60,7 @@ final class CarPlayListBuilderLinuxTests: XCTestCase {
 
     // MARK: Feed episode list
 
-    func testFeedEpisodeListUsesOwnFeedTitleAndArtwork() {
+    func testFeedEpisodeListUsesOwnFeedTitleAndArtwork() async {
         store.settingsByFeed[feeds[1].id] = FeedSettings(customTitle: "My HTTPS")
         let b = builder()
         let https = b.feedEpisodeRows(feeds[1].id)
@@ -76,7 +76,7 @@ final class CarPlayListBuilderLinuxTests: XCTestCase {
         XCTAssertTrue(b.feedEpisodeRows(UUID()).isEmpty)
     }
 
-    func testEpisodeArtworkWinsOverFeedArtwork() {
+    func testEpisodeArtworkWinsOverFeedArtwork() async {
         var e = Self.ep("art", "Art"); e.imageUrl = "https://img.example.com/item.png"
         XCTAssertEqual(builder().info(e, feed: feeds[0]).artwork, "https://img.example.com/item.png")
         XCTAssertEqual(builder().info(Self.ep("x", "x"), feed: nil).artwork, nil)
@@ -84,7 +84,7 @@ final class CarPlayListBuilderLinuxTests: XCTestCase {
 
     // MARK: Subscriptions
 
-    func testSubscriptionsListEveryTwinAndFailedFeedOnce() {
+    func testSubscriptionsListEveryTwinAndFailedFeedOnce() async {
         let ids = builder().subscriptionRows().compactMap { r -> UUID? in if case .feed(let id) = r.target { return id } else { return nil } }
         XCTAssertEqual(Set(ids), Set(feeds.map(\.id)))
         XCTAssertEqual(ids.count, feeds.count)
@@ -92,7 +92,7 @@ final class CarPlayListBuilderLinuxTests: XCTestCase {
 
     // MARK: Queue / Up Next
 
-    func testQueueSectionsAndUpNextDoNotCollapseDuplicates() {
+    func testQueueSectionsAndUpNextDoNotCollapseDuplicates() async {
         let b = builder(current: feeds[1].episodes[0])
         let s = b.queueSections()
         XCTAssertEqual(s.count, 2)
@@ -108,7 +108,7 @@ final class CarPlayListBuilderLinuxTests: XCTestCase {
 
     // MARK: Tap → episode
 
-    func testTapPlaysRowsOwnFeedCopy() {
+    func testTapPlaysRowsOwnFeedCopy() async {
         let b = builder()
         XCTAssertEqual(b.episodeToPlay(id: "g1", feedId: feeds[1].id)?.title, "One (https)")
         XCTAssertEqual(b.episodeToPlay(id: "g1", feedId: feeds[0].id)?.title, "One (http)")
@@ -120,7 +120,7 @@ final class CarPlayListBuilderLinuxTests: XCTestCase {
                        "Loaded episode wins")
     }
 
-    func testTapRowFeedIdRoundTrips() {
+    func testTapRowFeedIdRoundTrips() async {
         let b = builder()
         for row in b.episodeRows(b.allEpisodeInfos()) {
             guard case .episode(let id) = row.target else { return XCTFail() }
@@ -131,7 +131,7 @@ final class CarPlayListBuilderLinuxTests: XCTestCase {
 
     // MARK: 100-item caps
 
-    func testAllListsCapAt100() {
+    func testAllListsCapAt100() async {
         let many = (0..<150).map { Self.ep("m\($0)", "Ep \($0)", date: Int64($0)) }
         let big = PodcastFeed(title: "Big", feedUrl: "https://big.example.com", episodes: many)
         let lots = (0..<150).map { PodcastFeed(title: "F\($0)", feedUrl: "https://f\($0).example.com", episodes: []) }
@@ -155,7 +155,7 @@ final class CarPlayListBuilderLinuxTests: XCTestCase {
         XCTAssertEqual(builder(limit: 12).episodeRows(all).count, 12)
     }
 
-    func testListSnapshotIgnoresPlayingIdNotInList() {
+    func testListSnapshotIgnoresPlayingIdNotInList() async {
         let rows = builder().episodeRows(builder().allEpisodeInfos())
         XCTAssertEqual(CarPlayListSnapshot(rows: rows, playingEpisodeId: "zzz"), CarPlayListSnapshot(rows: rows, playingEpisodeId: nil))
         XCTAssertNotEqual(CarPlayListSnapshot(rows: rows, playingEpisodeId: "g1"), CarPlayListSnapshot(rows: rows, playingEpisodeId: nil))
